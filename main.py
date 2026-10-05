@@ -8,7 +8,7 @@ screen = pygame.display.set_mode((settings.w, settings.h))
 clock = pygame.time.Clock()
 
 lvl = level.Level() 
-pl = player.Player(0, 0, settings.SPRITE_SIZE)
+
 
 while True:
     for event in pygame.event.get():
@@ -16,9 +16,9 @@ while True:
             pygame.quit()
 
     lvl.update()
-    pl.update()
 
-    pygame.display.update()
     screen.fill((0, 0, 0))
     lvl.draw_sprites(screen)
+    lvl.display_text(screen)
+    pygame.display.update()
     clock.tick(60)
