@@ -1,12 +1,15 @@
 import pygame
 
 class Player(pygame.sprite.Sprite):
-    def __init__(self, x, y, size):
+    def __init__(self, x, y, size, hp):
         super().__init__()
         self.image = pygame.Surface((size, size))
         self.image.fill((0, 0, 255))
         self.rect = self.image.get_rect()
         self.rect.topleft = (x, y)
+        self.hp = hp
+        self.player_coins = 0
+
         
 
     def update(self):

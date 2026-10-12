@@ -14,11 +14,12 @@ while True:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             pygame.quit()
-
+    
     lvl.update()
 
     screen.fill((0, 0, 0))
     lvl.draw_sprites(screen)
     lvl.display_text(screen)
+    lvl.game_over(screen)
     pygame.display.update()
     clock.tick(60)
