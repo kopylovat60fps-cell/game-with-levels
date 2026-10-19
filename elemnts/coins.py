@@ -1,9 +1,9 @@
 import pygame
 
 class Coin(pygame.sprite.Sprite):
-    def __init__(self, x, y, size):
+    def __init__(self, x, y, size, img):
         super().__init__()
-        self.image = pygame.Surface((size, size))
-        self.image.fill((255, 255, 0))
+        self.image = pygame.image.load(img)
+        self.image = pygame.transform.scale(self.image, (size, size))
         self.rect = self.image.get_rect()
         self.rect.topleft = (x, y)

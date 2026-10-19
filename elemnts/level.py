@@ -19,19 +19,27 @@ class Level():
         self.coins = pygame.sprite.Group()
         self.enemy = pygame.sprite.Group()
         self.exit = pygame.sprite.Group()
+        self.player_img = pygame.sprite.Group()
 
 
         self.enemies_defeated = 0
+        self.level_coins = 0
         self.level_hp = 100
         self.game_maps = [levels.map, levels.map2, levels.map3, levels.map4, levels.map5]
 
         self.draw_map(random.choice(self.game_maps))
 
     def update(self):
+        if self.level_hp <= 0:
+            return
         self.player.update()
         self.coin_collide()
         self.enemy_collide()
+        if self.level_hp <= 0:
+            return
         self.exit_collide()
+
+        
         
 
     def draw_sprites(self, screen):
@@ -40,6 +48,7 @@ class Level():
         self.coins.draw(screen)
         self.enemy.draw(screen)
         self.player.draw(screen)
+        self.exit.draw(screen)
 
     def draw_map(self, map):
         for col in range(len(map)):
@@ -53,19 +62,19 @@ class Level():
                     self.wall.add(game_wall)
 
                 if map[col][row] == "p":
-                    game_player = player.Player(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE, self.level_hp)
+                    game_player = player.Player(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, self.level_hp, self.level_coins)
                     self.player = game_player
 
                 if map[col][row] == "c":
-                    game_coin = coins.Coin(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE)
+                    game_coin = coins.Coin(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE, settings.COIN_IMG)
                     self.coins.add(game_coin)
 
                 if map[col][row] == "e":
-                    game_enemy = enemy.Enemy(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE)
+                    game_enemy = enemy.Enemy(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE, settings.ENEMY_IMG)
                     self.enemy.add(game_enemy)
 
                 if map[col][row] == "x":
-                    game_exit = exit.Exit(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE)
+                    game_exit = exit.Exit(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE, settings.DOOR_IMG)
                     self.exit.add(game_exit)
 
                 if map[col][row] == "k":
@@ -77,7 +86,7 @@ class Level():
         collided_coins = pygame.sprite.spritecollide(self.player, self.coins, True)
         if collided_coins:
             self.coins.remove(collided_coins)
-            self.player.player_coins += len(collided_coins)
+            self.level_coins += len(collided_coins)
 
     def enemy_collide(self):
         collided_enemies = pygame.sprite.spritecollide(self.player, self.enemy, True)
@@ -99,17 +108,11 @@ class Level():
 
     def game_over(self, screen):
         if self.level_hp <= 0:
-            self.ground.empty()
-            self.wall.empty()
-            self.coins.empty()
-            self.enemy.empty()
-            self.exit.empty()
-            self.enemies_defeated = 0
-            self.player.player_coins = 0
             screen.fill((0, 0, 0))
             font = pygame.font.SysFont(None, 72)
             text = font.render("Game Over", True, (255, 0, 0))
             screen.blit(text, (125, 250))
+
 
 
     def display_text(self, screen):

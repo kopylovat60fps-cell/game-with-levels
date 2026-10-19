@@ -9,11 +9,11 @@ clock = pygame.time.Clock()
 
 lvl = level.Level() 
 
-
-while True:
+run = True
+while run:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
-            pygame.quit()
+            run = False
     
     lvl.update()
 
@@ -23,3 +23,4 @@ while True:
     lvl.game_over(screen)
     pygame.display.update()
     clock.tick(60)
+pygame.quit()
