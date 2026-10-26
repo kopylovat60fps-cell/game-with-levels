@@ -20,11 +20,13 @@ class Level():
         self.enemy = pygame.sprite.Group()
         self.exit = pygame.sprite.Group()
         self.player_img = pygame.sprite.Group()
+        self.key = pygame.sprite.Group()
 
 
         self.enemies_defeated = 0
         self.level_coins = 0
         self.level_hp = 100
+        self.has_key = False
         self.game_maps = [levels.map, levels.map2, levels.map3, levels.map4, levels.map5]
 
         self.draw_map(random.choice(self.game_maps))
@@ -32,9 +34,10 @@ class Level():
     def update(self):
         if self.level_hp <= 0:
             return
-        self.player.update()
         self.coin_collide()
         self.enemy_collide()
+        self.key_collide()
+        self.wall_collide()
         if self.level_hp <= 0:
             return
         self.exit_collide()
@@ -47,13 +50,15 @@ class Level():
         self.wall.draw(screen)
         self.coins.draw(screen)
         self.enemy.draw(screen)
-        self.player.draw(screen)
+        self.key.draw(screen)
         self.exit.draw(screen)
+        self.player.draw(screen)
+
 
     def draw_map(self, map):
         for col in range(len(map)):
             for row in range(len(map[col])):
-                if map[col][row] == "0":
+                if map[col][row] != "1":
                     game_ground = ground.Ground(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE)
                     self.ground.add(game_ground)
 
@@ -79,7 +84,7 @@ class Level():
 
                 if map[col][row] == "k":
                     game_key = key.Key(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE)
-                    self.ground.add(game_key)
+                    self.key.add(game_key)
 
 
     def coin_collide(self):
@@ -98,12 +103,14 @@ class Level():
 
     def exit_collide(self):
         collided_exit = pygame.sprite.spritecollide(self.player, self.exit, False)
-        if collided_exit:
+        if collided_exit and self.has_key:
+            self.has_key = False
             self.ground.empty()
             self.wall.empty()
             self.coins.empty()
             self.enemy.empty()
             self.exit.empty()
+            self.key.empty()
             self.draw_map(random.choice(self.game_maps))
 
     def game_over(self, screen):
@@ -113,11 +120,22 @@ class Level():
             text = font.render("Game Over", True, (255, 0, 0))
             screen.blit(text, (125, 250))
 
+    def wall_collide(self):
+        old_position = self.player.rect.topleft
+        self.player.update()
+        if pygame.sprite.spritecollideany(self.player, self.wall):
+            self.player.rect.topleft = old_position
+            print("collision was detected")
+            print(old_position, self.player.rect.topleft)
 
+    def key_collide(self):
+        key_collide = pygame.sprite.spritecollide(self.player, self.key, True)
+        if key_collide:
+            self.has_key = True
 
     def display_text(self, screen):
         font = pygame.font.SysFont(None, 36)
-        text = font.render(f"Coins: {self.player.player_coins}", True, (255, 255, 255))
+        text = font.render(f"Coins: {self.level_coins}", True, (255, 255, 255))
         text2 = font.render(f"Enemies Defeated: {self.enemies_defeated}", True, (255, 255, 255))
         text3 = font.render(f"HP: {self.level_hp}", True, (255, 255, 255))
         screen.blit(text2, (0, 40))

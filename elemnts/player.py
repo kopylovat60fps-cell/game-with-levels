@@ -50,9 +50,6 @@ class Player(pygame.sprite.Sprite):
 
     
     def player_anim(self, images):
-        if self.index <= len(images) - 1 :
-            self.image = images[int(self.index)]
-            self.index += 0.1
+        self.index = (self.index + 0.12) % len(images)
+        self.image = images[int(self.index)]
 
-        else:
-            self.index = 0
