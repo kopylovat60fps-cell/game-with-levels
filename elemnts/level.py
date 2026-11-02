@@ -37,13 +37,10 @@ class Level():
         self.coin_collide()
         self.enemy_collide()
         self.key_collide()
-        self.wall_collide()
+        self.player.update(self.wall)
         if self.level_hp <= 0:
             return
-        self.exit_collide()
-
-        
-        
+        self.exit_collide() 
 
     def draw_sprites(self, screen):
         self.ground.draw(screen)
@@ -119,14 +116,6 @@ class Level():
             font = pygame.font.SysFont(None, 72)
             text = font.render("Game Over", True, (255, 0, 0))
             screen.blit(text, (125, 250))
-
-    def wall_collide(self):
-        old_position = self.player.rect.topleft
-        self.player.update()
-        if pygame.sprite.spritecollideany(self.player, self.wall):
-            self.player.rect.topleft = old_position
-            print("collision was detected")
-            print(old_position, self.player.rect.topleft)
 
     def key_collide(self):
         key_collide = pygame.sprite.spritecollide(self.player, self.key, True)

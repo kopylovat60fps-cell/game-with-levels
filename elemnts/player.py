@@ -10,36 +10,64 @@ class Player(pygame.sprite.Sprite):
         self.hp = hp
         self.player_coins = coin
         self.index = 0
-        
+        self.x_speed = 5
+        self.gravity = 0.5
+        self.jump_speed = -5
+        self.max_fall_speed = 10
+        self.current_y = 0.0
+        self.y = float(self.rect.y)
+        self.is_ground = True
+        self.right = True
 
-        
 
-    def update(self):
+    def update(self, walls):
         is_moving = False
-        right = True
+        x = 0
         keys = pygame.key.get_pressed()
         if keys[pygame.K_a]:
-            self.rect.x -= 5
+            x -= self.x_speed
             is_moving = True
-            right = False
+            self.right = False
 
         if keys[pygame.K_d]:
-            self.rect.x += 5
+            x += self.x_speed
             is_moving = True
-            right = True
+            self.right = True
 
-        if keys[pygame.K_w]:
-            self.rect.y -= 5
-            is_moving = True
+        if keys[pygame.K_SPACE] and self.is_ground:
+            self.current_y = self.jump_speed
+            self.is_ground = False
 
-        if keys[pygame.K_s]:
-            self.rect.y += 5
-            is_moving = True
+        self.rect.x += x
 
-        if is_moving and right:
+        for wall in pygame.sprite.spritecollide(self, walls, False):
+            if x > 0:
+                self.rect.right = wall.rect.left
+            elif x < 0:
+                self.rect.left = wall.rect.right
+
+        self.current_y += self.gravity
+        self.current_y = min(self.current_y, self.max_fall_speed)
+        self.y += self.current_y
+        self.rect.y = round(self.y)
+
+        for wall in pygame.sprite.spritecollide(self, walls, False):
+            if self.current_y > 0:
+                self.rect.bottom = wall.rect.top
+                self.current_y = 0
+                self.is_ground = True
+            elif self.current_y < 0:
+                if self.rect.top < wall.rect.bottom:
+                    self.rect.top = wall.rect.bottom
+                    self.current_y = 0
+
+            self.y = float(self.rect.y)
+        
+
+        if is_moving and self.right:
             self.player_anim(settings.player_transformed_images)
 
-        elif is_moving and not right:
+        elif is_moving and not self.right:
             self.player_anim(settings.player_running_images)
         else:
             self.index = 0
@@ -52,4 +80,5 @@ class Player(pygame.sprite.Sprite):
     def player_anim(self, images):
         self.index = (self.index + 0.12) % len(images)
         self.image = images[int(self.index)]
+
 
