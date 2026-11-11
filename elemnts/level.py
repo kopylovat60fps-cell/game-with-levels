@@ -38,6 +38,7 @@ class Level():
         self.enemy_collide()
         self.key_collide()
         self.player.update(self.wall)
+        self.coins.update()
         if self.level_hp <= 0:
             return
         self.exit_collide() 
