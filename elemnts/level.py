@@ -9,6 +9,8 @@ import elemnts.coins as coins
 import elemnts.enemy as enemy
 import elemnts.exit as exit
 import elemnts.key as key
+import elemnts.medkit as medkit
+import elemnts.bomb as bomb
 
 class Level():
     def __init__(self):
@@ -21,8 +23,10 @@ class Level():
         self.exit = pygame.sprite.Group()
         self.player_img = pygame.sprite.Group()
         self.key = pygame.sprite.Group()
+        self.medkit = pygame.sprite.Group()
+        self.bomb = pygame.sprite.Group()
 
-
+        self.player_bombs = 0
         self.enemies_defeated = 0
         self.level_coins = 0
         self.level_hp = 100
@@ -39,6 +43,9 @@ class Level():
         self.key_collide()
         self.player.update(self.wall)
         self.coins.update()
+        self.boudaries()
+        self.medkit_use()
+        self.bomb_use()
         if self.level_hp <= 0:
             return
         self.exit_collide() 
@@ -51,6 +58,8 @@ class Level():
         self.key.draw(screen)
         self.exit.draw(screen)
         self.player.draw(screen)
+        self.medkit.draw(screen)
+        self.bomb.draw(screen)
 
 
     def draw_map(self, map):
@@ -83,6 +92,14 @@ class Level():
                 if map[col][row] == "k":
                     game_key = key.Key(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE)
                     self.key.add(game_key)
+
+                if map[col][row] == "m":
+                    game_medkit = medkit.Medkit(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE)
+                    self.medkit.add(game_medkit)
+
+                if map[col][row] == "b":
+                    game_bomb = bomb.Bomb(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE)
+                    self.bomb.add(game_bomb)
 
 
     def coin_collide(self):
@@ -131,3 +148,29 @@ class Level():
         screen.blit(text2, (0, 40))
         screen.blit(text, (0, 0))
         screen.blit(text3, (0, 60))
+
+    def boudaries(self):
+        if self.player.rect.x < 0:
+            self.player.rect.x = 1
+        elif self.player.rect.x > 450:
+            self.player.rect.x = 450
+
+    def medkit_use(self):
+        medkit_collide = pygame.sprite.spritecollide(self.player, self.medkit, True)
+        if medkit_collide:
+            self.medkit.remove(medkit_collide)
+            if self.level_hp < 100:
+                self.level_hp += 10
+
+    def bomb_use(self):
+        keys = pygame.key.get_pressed()
+        bomb_collide = pygame.sprite.spritecollide(self.player, self.bomb, False)
+        if bomb_collide and keys[pygame.K_e]:
+            self.player_bombs += 1
+            self.bomb.remove(bomb_collide)
+
+        # if keys[pygame.K_f] and self.player_bombs > 0:
+        #     self.player_bombs -= 1
+        #     for i in range(len(self.enemy.sprites())):
+        #         self.enemy.remove(self.enemy.sprites()[i])
+        #         self.enemies_defeated += 1

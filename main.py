@@ -7,13 +7,16 @@ import elemnts.level as level
 screen = pygame.display.set_mode((settings.w, settings.h))
 clock = pygame.time.Clock()
 
-lvl = level.Level() 
+lvl = level.Level()
 
 run = True
 while run:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             run = False
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_r:
+                lvl = level.Level()
     
     lvl.update()
 
