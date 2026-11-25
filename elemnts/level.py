@@ -46,6 +46,7 @@ class Level():
         self.boudaries()
         self.medkit_use()
         self.bomb_use()
+        self.bomb.update()
         if self.level_hp <= 0:
             return
         self.exit_collide() 
@@ -126,6 +127,8 @@ class Level():
             self.enemy.empty()
             self.exit.empty()
             self.key.empty()
+            self.medkit.empty()
+            self.bomb.empty()
             self.draw_map(random.choice(self.game_maps))
 
     def game_over(self, screen):
@@ -168,6 +171,17 @@ class Level():
         if bomb_collide and keys[pygame.K_e]:
             self.player_bombs += 1
             self.bomb.remove(bomb_collide)
+
+    def picking_up_bomb(self):
+        if self.player.bomb_use is not None:
+            return
+
+        for item in self.bomb:
+            if item.state == "idle" and self.player.rect.colliderect(item.rect):
+                self.player.bomb_use = item
+                item.state = "picked_up"
+                break
+        
 
         # if keys[pygame.K_f] and self.player_bombs > 0:
         #     self.player_bombs -= 1

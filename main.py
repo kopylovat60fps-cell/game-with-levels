@@ -17,6 +17,10 @@ while run:
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_r:
                 lvl = level.Level()
+            if event.key == pygame.K_e:
+                lvl.picking_up_bomb()
+            if event.key == pygame.K_f:
+                lvl.player.bomb_throw()
     
     lvl.update()
 

@@ -18,6 +18,7 @@ class Player(pygame.sprite.Sprite):
         self.y = float(self.rect.y)
         self.is_ground = True
         self.right = True
+        self.bomb_use = None
 
 
     def update(self, walls):
@@ -73,6 +74,13 @@ class Player(pygame.sprite.Sprite):
             self.index = 0
             self.image = settings.player_running_images[0]
 
+            if self.right:
+                self.image = settings.player_transformed_images[0]
+            else:
+                self.image = settings.player_running_images[0]
+
+        self.update_bomb()
+
     def draw(self, screen):
         screen.blit(self.image, self.rect)
 
@@ -81,4 +89,22 @@ class Player(pygame.sprite.Sprite):
         self.index = (self.index + 0.12) % len(images)
         self.image = images[int(self.index)]
 
+    def update_bomb(self):
+        if self.bomb_use is not None:
+            self.bomb_use.rect.centerx = self.rect.centerx
+            self.bomb_use.rect.bottom = self.rect.top
 
+    def bomb_throw(self):
+        if self.bomb_use is None:
+            return
+
+        item = self.bomb_use
+        item.state = "thrown"
+
+        if self.right:
+            item.speed_x = 5
+        else:
+            item.speed_x = -5
+
+        item.speed_y = -10
+        self.bomb_use = None
