@@ -24,9 +24,8 @@ class Level():
         self.player_img = pygame.sprite.Group()
         self.key = pygame.sprite.Group()
         self.medkit = pygame.sprite.Group()
-        self.bomb = pygame.sprite.Group()
+        self.bombs = pygame.sprite.Group()
 
-        self.player_bombs = 0
         self.enemies_defeated = 0
         self.level_coins = 0
         self.level_hp = 100
@@ -43,10 +42,12 @@ class Level():
         self.key_collide()
         self.player.update(self.wall)
         self.coins.update()
+        self.enemy.update()
         self.boudaries()
         self.medkit_use()
-        self.bomb_use()
-        self.bomb.update()
+        self.bombs.update()
+        self.bomb_colision()
+        self.bomb_wall_collision()
         if self.level_hp <= 0:
             return
         self.exit_collide() 
@@ -60,7 +61,7 @@ class Level():
         self.exit.draw(screen)
         self.player.draw(screen)
         self.medkit.draw(screen)
-        self.bomb.draw(screen)
+        self.bombs.draw(screen)
 
 
     def draw_map(self, map):
@@ -100,7 +101,7 @@ class Level():
 
                 if map[col][row] == "b":
                     game_bomb = bomb.Bomb(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE)
-                    self.bomb.add(game_bomb)
+                    self.bombs.add(game_bomb)
 
 
     def coin_collide(self):
@@ -128,7 +129,7 @@ class Level():
             self.exit.empty()
             self.key.empty()
             self.medkit.empty()
-            self.bomb.empty()
+            self.bombs.empty()
             self.draw_map(random.choice(self.game_maps))
 
     def game_over(self, screen):
@@ -165,26 +166,33 @@ class Level():
             if self.level_hp < 100:
                 self.level_hp += 10
 
-    def bomb_use(self):
-        keys = pygame.key.get_pressed()
-        bomb_collide = pygame.sprite.spritecollide(self.player, self.bomb, False)
-        if bomb_collide and keys[pygame.K_e]:
-            self.player_bombs += 1
-            self.bomb.remove(bomb_collide)
-
     def picking_up_bomb(self):
         if self.player.bomb_use is not None:
             return
 
-        for item in self.bomb:
+        for item in self.bombs:
             if item.state == "idle" and self.player.rect.colliderect(item.rect):
                 self.player.bomb_use = item
                 item.state = "picked_up"
-                break
-        
+                break 
 
-        # if keys[pygame.K_f] and self.player_bombs > 0:
-        #     self.player_bombs -= 1
-        #     for i in range(len(self.enemy.sprites())):
-        #         self.enemy.remove(self.enemy.sprites()[i])
-        #         self.enemies_defeated += 1
+    def bomb_colision(self):
+        for bomb in self.bombs:
+            if bomb.state == "thrown":
+                for enemy in self.enemy:
+                    if bomb.rect.colliderect(enemy.rect):
+                        self.enemy.remove(enemy)
+                        self.bombs.remove(bomb)
+                        self.enemies_defeated += 1
+                        self.player_bomb_use = None
+
+    def bomb_wall_collision(self):
+        wall_collide = pygame.sprite.groupcollide(self.bombs, self.wall, False, False)
+        for bomb in self.bombs:
+            if bomb.state == "thrown":
+                if bomb.rect.x < 0 or bomb.rect.x > 500 or bomb.rect.y < 0 or bomb.rect.y > 400:
+                    self.bombs.remove(bomb)
+                if wall_collide:
+                    self.bombs.remove(bomb)
+                    self.player.bomb_use = None
+                

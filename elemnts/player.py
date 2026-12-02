@@ -19,6 +19,7 @@ class Player(pygame.sprite.Sprite):
         self.is_ground = True
         self.right = True
         self.bomb_use = None
+        self.bomb_amount = 0
 
 
     def update(self, walls):
@@ -108,3 +109,4 @@ class Player(pygame.sprite.Sprite):
 
         item.speed_y = -10
         self.bomb_use = None
+        # self.bomb_amount -= 1
