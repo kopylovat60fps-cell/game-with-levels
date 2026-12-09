@@ -8,6 +8,11 @@ base_path = Path(__file__).resolve().parent.parent
 COIN_IMG = str(base_path / "img" / "coin.png")
 DOOR_IMG = str(base_path / "img" / "door.png")
 ENEMY_IMG = str(base_path / "img" / "enemy.png")
+BOMB_IMG = str(base_path / "img" / "bomb.png")
+WALL_IMG = str(base_path / "img" / "wall.png")
+KEY_IMG = str(base_path / "img" / "key.png")
+MEDKIT_IMG = str(base_path / "img" / "medkit.png")
+SKY_IMG = str(base_path / "img" / "pixel_sky.png")
 
 player_running_images = []
 player_transformed_images = []

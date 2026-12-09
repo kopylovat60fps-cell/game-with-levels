@@ -68,11 +68,11 @@ class Level():
         for col in range(len(map)):
             for row in range(len(map[col])):
                 if map[col][row] != "1":
-                    game_ground = ground.Ground(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE)
+                    game_ground = ground.Ground(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE, settings.SKY_IMG)
                     self.ground.add(game_ground)
 
                 if map[col][row] == "1":
-                    game_wall = walls.Wall(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE)
+                    game_wall = walls.Wall(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE, settings.WALL_IMG)
                     self.wall.add(game_wall)
 
                 if map[col][row] == "p":
@@ -92,15 +92,15 @@ class Level():
                     self.exit.add(game_exit)
 
                 if map[col][row] == "k":
-                    game_key = key.Key(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE)
+                    game_key = key.Key(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE, settings.KEY_IMG)
                     self.key.add(game_key)
 
                 if map[col][row] == "m":
-                    game_medkit = medkit.Medkit(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE)
+                    game_medkit = medkit.Medkit(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE, settings.MEDKIT_IMG)
                     self.medkit.add(game_medkit)
 
                 if map[col][row] == "b":
-                    game_bomb = bomb.Bomb(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE)
+                    game_bomb = bomb.Bomb(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE, settings.BOMB_IMG)
                     self.bombs.add(game_bomb)
 
 
@@ -136,7 +136,7 @@ class Level():
         if self.level_hp <= 0:
             screen.fill((0, 0, 0))
             font = pygame.font.SysFont(None, 72)
-            text = font.render("Game Over", True, (255, 0, 0))
+            text = font.render("You lose!", True, (255, 0, 0))
             screen.blit(text, (125, 250))
 
     def key_collide(self):
@@ -164,7 +164,7 @@ class Level():
         if medkit_collide:
             self.medkit.remove(medkit_collide)
             if self.level_hp < 100:
-                self.level_hp += 10
+                self.level_hp += 20
 
     def picking_up_bomb(self):
         if self.player.bomb_use is not None:
@@ -195,4 +195,10 @@ class Level():
                 if wall_collide:
                     self.bombs.remove(bomb)
                     self.player.bomb_use = None
-                
+
+    def game_end(self, screen):
+        if self.enemies_defeated >= 25:
+            screen.fill((0, 0, 0))
+            font = pygame.font.SysFont(None, 72)
+            text = font.render("You win!", True, (255, 0, 0))
+            screen.blit(text, (125, 250))

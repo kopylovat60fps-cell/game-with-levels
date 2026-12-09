@@ -28,6 +28,7 @@ while run:
     lvl.draw_sprites(screen)
     lvl.display_text(screen)
     lvl.game_over(screen)
+    lvl.game_end(screen)
     pygame.display.update()
     clock.tick(60)
 pygame.quit()

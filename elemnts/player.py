@@ -12,7 +12,7 @@ class Player(pygame.sprite.Sprite):
         self.index = 0
         self.x_speed = 5
         self.gravity = 0.5
-        self.jump_speed = -10
+        self.jump_speed = -11
         self.max_fall_speed = 10
         self.current_y = 0.0
         self.y = float(self.rect.y)

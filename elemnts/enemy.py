@@ -1,4 +1,5 @@
 import pygame
+import elemnts.settings as settings
 
 class Enemy(pygame.sprite.Sprite):
     def __init__(self, x, y, size, img):
@@ -8,32 +9,22 @@ class Enemy(pygame.sprite.Sprite):
         self.rect = self.image.get_rect()
         self.rect.topleft = (x, y)
         self.original_x = self.rect.x
-        self.max_x = self.original_x - 25
-        self.is_max_x = False
+        self.left_x = self.original_x - 50
+        self.speed = 1
 
     def update(self):
         self.move()
 
     def move(self):
-        speed = 0.5
-        if self.rect.x == self.max_x:
-            self.is_max_x = True
-        elif self.rect.x == self.original_x:
-            self.is_max_x = False
+        self.rect.x += self.speed
+        fliped_enemy = pygame.transform.flip(self.image, True, False)
 
-        if self.rect.x > self.max_x and not self.is_max_x:
-            self.rect.x -= speed
-            print("work")
-        elif self.rect.x < self.original_x and self.is_max_x:
-            self.rect.x += speed
-            print("woirk2")
+        if self.rect.x <= self.left_x:
+            self.image = fliped_enemy
+            self.speed = 1
+            self.rect.x = self.left_x
 
-        # print(self.rect.x,"x")
-        # print(self.max_x,"x_max")
-        # print(self.is_max_x,"is_max_x")
-        # print(self.original_x,"original_x")
-
-
-
-
-        
+        elif self.rect.x >= self.original_x:
+            self.image = fliped_enemy
+            self.speed = -1
+            self.rect.x = self.original_x
