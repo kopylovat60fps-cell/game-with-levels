@@ -12,10 +12,10 @@ BOMB_IMG = str(base_path / "img" / "bomb.png")
 WALL_IMG = str(base_path / "img" / "wall.png")
 KEY_IMG = str(base_path / "img" / "key.png")
 MEDKIT_IMG = str(base_path / "img" / "medkit.png")
-SKY_IMG = str(base_path / "img" / "pixel_sky.png")
 
 player_running_images = []
 player_transformed_images = []
+sky_images = []
 
 for i in range(1, 4):
    image = pygame.image.load(f"{base_path}/img/sprites/player_running{i}.png")
@@ -24,4 +24,6 @@ for i in range(1, 4):
    player_running_images.append(image)
    player_transformed_images.append(image_flip)
 
-
+for i in range(1, 10):
+   image = pygame.image.load(f"{base_path}/img/sky_{i}.png")
+   sky_images.append(image)

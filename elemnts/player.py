@@ -1,5 +1,6 @@
 import pygame
 import elemnts.settings as settings
+import elemnts.music as music
 
 class Player(pygame.sprite.Sprite):
     def __init__(self, x, y, hp, coin):
@@ -39,6 +40,7 @@ class Player(pygame.sprite.Sprite):
         if keys[pygame.K_SPACE] and self.is_ground:
             self.current_y = self.jump_speed
             self.is_ground = False
+            music.play_sound("jump")
 
         self.rect.x += x
 

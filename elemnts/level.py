@@ -11,6 +11,7 @@ import elemnts.exit as exit
 import elemnts.key as key
 import elemnts.medkit as medkit
 import elemnts.bomb as bomb
+import elemnts.music as music
 
 class Level():
     def __init__(self):
@@ -65,42 +66,42 @@ class Level():
 
 
     def draw_map(self, map):
-        for col in range(len(map)):
-            for row in range(len(map[col])):
-                if map[col][row] != "1":
-                    game_ground = ground.Ground(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE, settings.SKY_IMG)
+        for row in range(len(map)):
+            for col in range(len(map[row])):
+                if map[row][col] != "1":
+                    game_ground = ground.Ground(col * settings.SPRITE_SIZE, row * settings.SPRITE_SIZE,  row)
                     self.ground.add(game_ground)
 
-                if map[col][row] == "1":
-                    game_wall = walls.Wall(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE, settings.WALL_IMG)
+                if map[row][col] == "1":
+                    game_wall = walls.Wall(col * settings.SPRITE_SIZE, row * settings.SPRITE_SIZE, settings.SPRITE_SIZE, settings.WALL_IMG)
                     self.wall.add(game_wall)
 
-                if map[col][row] == "p":
-                    game_player = player.Player(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, self.level_hp, self.level_coins)
+                if map[row][col] == "p":
+                    game_player = player.Player(col * settings.SPRITE_SIZE, row * settings.SPRITE_SIZE, self.level_hp, self.level_coins)
                     self.player = game_player
 
-                if map[col][row] == "c":
-                    game_coin = coins.Coin(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE, settings.COIN_IMG)
+                if map[row][col] == "c":
+                    game_coin = coins.Coin(col * settings.SPRITE_SIZE, row * settings.SPRITE_SIZE, settings.SPRITE_SIZE, settings.COIN_IMG)
                     self.coins.add(game_coin)
 
-                if map[col][row] == "e":
-                    game_enemy = enemy.Enemy(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE, settings.ENEMY_IMG)
+                if map[row][col] == "e":
+                    game_enemy = enemy.Enemy(col * settings.SPRITE_SIZE, row * settings.SPRITE_SIZE, settings.SPRITE_SIZE, settings.ENEMY_IMG)
                     self.enemy.add(game_enemy)
 
-                if map[col][row] == "x":
-                    game_exit = exit.Exit(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE, settings.DOOR_IMG)
+                if map[row][col] == "x":
+                    game_exit = exit.Exit(col * settings.SPRITE_SIZE, row * settings.SPRITE_SIZE, settings.SPRITE_SIZE, settings.DOOR_IMG)
                     self.exit.add(game_exit)
 
-                if map[col][row] == "k":
-                    game_key = key.Key(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE, settings.KEY_IMG)
+                if map[row][col] == "k":
+                    game_key = key.Key(col * settings.SPRITE_SIZE, row * settings.SPRITE_SIZE, settings.SPRITE_SIZE, settings.KEY_IMG)
                     self.key.add(game_key)
 
-                if map[col][row] == "m":
-                    game_medkit = medkit.Medkit(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE, settings.MEDKIT_IMG)
+                if map[row][col] == "m":
+                    game_medkit = medkit.Medkit(col * settings.SPRITE_SIZE, row * settings.SPRITE_SIZE, settings.SPRITE_SIZE, settings.MEDKIT_IMG)
                     self.medkit.add(game_medkit)
 
-                if map[col][row] == "b":
-                    game_bomb = bomb.Bomb(row * settings.SPRITE_SIZE, col * settings.SPRITE_SIZE, settings.SPRITE_SIZE, settings.BOMB_IMG)
+                if map[row][col] == "b":
+                    game_bomb = bomb.Bomb(col * settings.SPRITE_SIZE, row * settings.SPRITE_SIZE, settings.SPRITE_SIZE, settings.BOMB_IMG)
                     self.bombs.add(game_bomb)
 
 
@@ -109,11 +110,13 @@ class Level():
         if collided_coins:
             self.coins.remove(collided_coins)
             self.level_coins += len(collided_coins)
+            music.play_sound("coin")
 
     def enemy_collide(self):
         collided_enemies = pygame.sprite.spritecollide(self.player, self.enemy, True)
         if collided_enemies:
             self.enemy.remove(collided_enemies)
+            music.play_sound("hurt")
             self.enemies_defeated += len(collided_enemies)
             self.level_hp -= 10 
 
@@ -121,6 +124,7 @@ class Level():
     def exit_collide(self):
         collided_exit = pygame.sprite.spritecollide(self.player, self.exit, False)
         if collided_exit and self.has_key:
+            music.play_sound("next_level")
             self.has_key = False
             self.ground.empty()
             self.wall.empty()
@@ -143,6 +147,7 @@ class Level():
         key_collide = pygame.sprite.spritecollide(self.player, self.key, True)
         if key_collide:
             self.has_key = True
+            music.play_sound("key")
 
     def display_text(self, screen):
         font = pygame.font.SysFont(None, 36)
@@ -162,6 +167,7 @@ class Level():
     def medkit_use(self):
         medkit_collide = pygame.sprite.spritecollide(self.player, self.medkit, True)
         if medkit_collide:
+            music.play_sound("medkit")
             self.medkit.remove(medkit_collide)
             if self.level_hp < 100:
                 self.level_hp += 20
@@ -172,6 +178,7 @@ class Level():
 
         for item in self.bombs:
             if item.state == "idle" and self.player.rect.colliderect(item.rect):
+                music.play_sound("bomb_pickup")
                 self.player.bomb_use = item
                 item.state = "picked_up"
                 break 
@@ -181,6 +188,7 @@ class Level():
             if bomb.state == "thrown":
                 for enemy in self.enemy:
                     if bomb.rect.colliderect(enemy.rect):
+                        music.play_sound("explosion")
                         self.enemy.remove(enemy)
                         self.bombs.remove(bomb)
                         self.enemies_defeated += 1
@@ -192,9 +200,11 @@ class Level():
             if bomb.state == "thrown":
                 if bomb.rect.x < 0 or bomb.rect.x > 500 or bomb.rect.y < 0 or bomb.rect.y > 400:
                     self.bombs.remove(bomb)
+                    music.play_sound("explosion")
                 if wall_collide:
                     self.bombs.remove(bomb)
                     self.player.bomb_use = None
+                    music.play_sound("explosion")
 
     def game_end(self, screen):
         if self.enemies_defeated >= 25:

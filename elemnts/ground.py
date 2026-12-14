@@ -1,9 +1,9 @@
 import pygame
+import elemnts.settings as settings
 
 class Ground(pygame.sprite.Sprite):
-    def __init__(self, x, y, size, img):
+    def __init__(self, x, y, index):
         super().__init__()
-        self.image = pygame.image.load(img)
-        self.image = pygame.transform.scale(self.image, (size, size))
+        self.image = settings.sky_images[index]
         self.rect = self.image.get_rect()
         self.rect.topleft = (x, y)

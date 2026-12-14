@@ -10,6 +10,9 @@ clock = pygame.time.Clock()
 lvl = level.Level()
 
 run = True
+pygame.mixer.music.load(settings.base_path / "music" / "music.ogg")
+pygame.mixer.music.set_volume(0.2)
+pygame.mixer.music.play(-1)
 while run:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:

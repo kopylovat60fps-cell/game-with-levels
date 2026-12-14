@@ -1,4 +1,5 @@
 import pygame
+import elemnts.music as music
 
 class Bomb(pygame.sprite.Sprite):
     def __init__(self, x, y, size, img):
@@ -18,3 +19,4 @@ class Bomb(pygame.sprite.Sprite):
         self.rect.x += self.speed_x
         self.rect.y += int(self.speed_y)
         self.speed_y += self.gravity
+        music.play_sound("bomb_thrown")
