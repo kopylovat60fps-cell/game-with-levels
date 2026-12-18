@@ -12,6 +12,8 @@ BOMB_IMG = str(base_path / "img" / "bomb.png")
 WALL_IMG = str(base_path / "img" / "wall.png")
 KEY_IMG = str(base_path / "img" / "key.png")
 MEDKIT_IMG = str(base_path / "img" / "medkit.png")
+EXIT_IMG = str(base_path / "img" / "exit_button.png")
+PLAY_IMG = str(base_path / "img" / "play_button.png")
 
 player_running_images = []
 player_transformed_images = []

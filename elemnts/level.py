@@ -32,6 +32,7 @@ class Level():
         self.level_hp = 100
         self.has_key = False
         self.game_maps = [levels.map, levels.map2, levels.map3, levels.map4, levels.map5]
+        self.game_end = False
 
         self.draw_map(random.choice(self.game_maps))
 
@@ -118,7 +119,7 @@ class Level():
             self.enemy.remove(collided_enemies)
             music.play_sound("hurt")
             self.enemies_defeated += len(collided_enemies)
-            self.level_hp -= 10 
+            self.level_hp -= 10
 
 
     def exit_collide(self):
@@ -136,12 +137,12 @@ class Level():
             self.bombs.empty()
             self.draw_map(random.choice(self.game_maps))
 
-    def game_over(self, screen):
+    def game_lose(self, screen):
         if self.level_hp <= 0:
             screen.fill((0, 0, 0))
-            font = pygame.font.SysFont(None, 72)
-            text = font.render("You lose!", True, (255, 0, 0))
-            screen.blit(text, (125, 250))
+            font = pygame.font.SysFont(None, 24)
+            text = font.render("You lose!, press esc to return to menu, or r to restart", True, (255, 0, 0))
+            screen.blit(text, (70, 250))
 
     def key_collide(self):
         key_collide = pygame.sprite.spritecollide(self.player, self.key, True)
@@ -206,9 +207,9 @@ class Level():
                     self.player.bomb_use = None
                     music.play_sound("explosion")
 
-    def game_end(self, screen):
+    def game_win(self, screen):
         if self.enemies_defeated >= 25:
             screen.fill((0, 0, 0))
-            font = pygame.font.SysFont(None, 72)
-            text = font.render("You win!", True, (255, 0, 0))
-            screen.blit(text, (125, 250))
+            font = pygame.font.SysFont(None, 24)
+            text = font.render("You win! press esc to return to menu, or r to restart", True, (255, 0, 0))
+            screen.blit(text, (70, 250))
