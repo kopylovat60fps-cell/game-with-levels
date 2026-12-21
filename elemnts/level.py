@@ -28,6 +28,8 @@ class Level():
         self.bombs = pygame.sprite.Group()
 
         self.enemies_defeated = 0
+        self.level_cleared = 0
+        self.medkit_picked_up = 0
         self.level_coins = 0
         self.level_hp = 100
         self.has_key = False
@@ -139,13 +141,18 @@ class Level():
             self.medkit.empty()
             self.bombs.empty()
             self.draw_map(random.choice(self.game_maps))
+            self.level_cleared += 1
 
     def game_lose(self, screen):
         if self.level_hp <= 0:
             screen.fill((0, 0, 0))
             font = pygame.font.SysFont(None, 24)
             text = font.render("You lose!, press esc to return to menu, or r to restart", True, (255, 0, 0))
+            text2 = font.render(f"Medkits used: {self.medkit_picked_up}", True, (255, 255, 255))
+            text3 = font.render(f"Levels Cleared: {self.level_cleared}", True, (255, 255, 255))
             screen.blit(text, (70, 250))
+            screen.blit(text2, (70, 280))
+            screen.blit(text3, (70, 310))
 
     def key_collide(self):
         key_collide = pygame.sprite.spritecollide(self.player, self.key, True)
@@ -176,6 +183,7 @@ class Level():
             self.level_hp += 20
             if self.level_hp > 100:
                 self.level_hp = 100
+            self.medkit_picked_up += 1
                 
 
     def picking_up_bomb(self):
@@ -217,4 +225,8 @@ class Level():
             screen.fill((0, 0, 0))
             font = pygame.font.SysFont(None, 24)
             text = font.render("You win! press esc to return to menu, or r to restart", True, (255, 0, 0))
+            text2 = font.render(f"Medkits used: {self.medkit_picked_up}", True, (255, 255, 255))
+            text3 = font.render(f"Levels Cleared: {self.level_cleared}", True, (255, 255, 255))
             screen.blit(text, (70, 250))
+            screen.blit(text2, (70, 280))
+            screen.blit(text3, (70, 310))
