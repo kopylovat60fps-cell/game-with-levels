@@ -37,6 +37,8 @@ class Level():
         self.draw_map(random.choice(self.game_maps))
 
     def update(self):
+        if self.game_end:
+            return
         if self.level_hp <= 0:
             return
         self.coin_collide()
@@ -50,9 +52,10 @@ class Level():
         self.bombs.update()
         self.bomb_colision()
         self.bomb_wall_collision()
-        if self.level_hp <= 0:
+        if self.enemies_defeated >= 25:
+            self.game_end = True
             return
-        self.exit_collide() 
+        self.exit_collide()
 
     def draw_sprites(self, screen):
         self.ground.draw(screen)
@@ -170,8 +173,10 @@ class Level():
         if medkit_collide:
             music.play_sound("medkit")
             self.medkit.remove(medkit_collide)
-            if self.level_hp < 100:
-                self.level_hp += 20
+            self.level_hp += 20
+            if self.level_hp > 100:
+                self.level_hp = 100
+                
 
     def picking_up_bomb(self):
         if self.player.bomb_use is not None:

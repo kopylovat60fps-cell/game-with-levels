@@ -16,7 +16,7 @@ sounds = {
     "key" : load_music("key.wav"),
     "hurt" : load_music("hurt.wav"),
     "bomb_pickup" : load_music("bomb_pickup.wav"),
-    "bomb_throw" : load_music("bomb_throw.wav"),
+    "bomb_thrown" : load_music("bomb_throw.wav"),
     "explosion" : load_music("explosion.wav"),
     "next_level" : load_music("next_level.wav"),
     "medkit" : load_music("medkit.wav")

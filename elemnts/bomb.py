@@ -19,4 +19,3 @@ class Bomb(pygame.sprite.Sprite):
         self.rect.x += self.speed_x
         self.rect.y += int(self.speed_y)
         self.speed_y += self.gravity
-        music.play_sound("bomb_thrown")

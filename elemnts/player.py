@@ -100,6 +100,7 @@ class Player(pygame.sprite.Sprite):
     def bomb_throw(self):
         if self.bomb_use is None:
             return
+        music.play_sound("bomb_thrown")
 
         item = self.bomb_use
         item.state = "thrown"

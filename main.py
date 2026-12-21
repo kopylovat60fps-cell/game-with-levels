@@ -27,7 +27,7 @@ while run:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             run = False
-        if event.type == pygame.KEYDOWN:
+        if event.type == pygame.KEYDOWN and not in_menu:
             if event.key == pygame.K_r:
                 lvl = level.Level()
             if event.key == pygame.K_e:
@@ -37,10 +37,11 @@ while run:
             if event.key == pygame.K_ESCAPE:
                 in_menu = True
 
-        if event.type == pygame.MOUSEBUTTONDOWN:
+        if event.type == pygame.MOUSEBUTTONDOWN and in_menu:
             if event.button == 1:
                 mouse_pos = pygame.mouse.get_pos()
                 if play_button_rect.collidepoint(mouse_pos):
+                    lvl = level.Level()
                     in_menu = False
                 elif exit_button_rect.collidepoint(mouse_pos):
                     run = False
@@ -49,7 +50,6 @@ while run:
         screen.fill((0, 0, 0))
         screen.blit(exit_button, exit_button_rect)
         screen.blit(play_button, play_button_rect)
-        lvl = level.Level()
 
     if in_menu == False:
         lvl.update()
